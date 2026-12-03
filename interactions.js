@@ -242,6 +242,13 @@
       }
     }
 
+    const authenticated = node("a", "interaction-comment-action", "登录评论 · 计入连载");
+    if (/^[A-Za-z0-9_-]{1,128}$/.test(id)) {
+      const destination = new URL("https://submit.kiwi.jp.net/submit.html");
+      destination.search = new URLSearchParams({ tab: "streak", entry: id });
+      authenticated.href = destination.href;
+      form.append(authenticated);
+    }
     panel.append(picker, form);
     bar.append(pills, trigger);
     section.append(more, comments, status, bar, panel);
