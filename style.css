@@ -619,3 +619,14 @@ input[type="file"]:not(:disabled)::file-selector-button:hover {background: var(-
   .site-history li {grid-template-columns: minmax(0, 1fr); gap: 4px}
   .site-history time span {display: inline; margin-inline-start: .45em}
 }
+
+/* Keep the mobile trip date picker compact without changing its native options. */
+@media (max-width: 700px) {
+  #days {
+    inline-size: 48px;
+    min-inline-size: 0;
+    block-size: 24px;
+    padding: 0;
+    font-size: 12px;
+  }
+}
