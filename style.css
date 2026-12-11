@@ -627,6 +627,5 @@ input[type="file"]:not(:disabled)::file-selector-button:hover {background: var(-
     min-inline-size: 0;
     block-size: 24px;
     padding: 0;
-    font-size: 12px;
   }
 }
