@@ -27,13 +27,31 @@ const initialNote = "日期待补";
 const viewStateKey = "octDaysView";
 let dayDetail = false;
 let returning = false;
+// Postbox stores ISO dates; this trip's existing date keys are MM.DD.
+function tripCalendarKey(value) {
+  const text = String(value ?? "").normalize("NFKC").trim();
+  const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const short = !iso && (
+    text.match(/^(\d{1,2})[.\/-](\d{1,2})$/) ||
+    text.match(/^(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]?$/) ||
+    text.match(/^(\d{2})(\d{2})$/)
+  );
+  if (!iso && !short) return text;
+  const [,year,month,day] = iso || [null,"2000",...short.slice(1)];
+  const parts = [year,month.padStart(2,"0"),day.padStart(2,"0")];
+  const canonical = parts.join("-");
+  const stamp = Date.parse(canonical+"T00:00:00.000Z");
+  if (!Number.isFinite(stamp) || new Date(stamp).toISOString().slice(0,10)!==canonical) return text;
+  return parts.slice(1).join(".");
+}
 function dayKey(value) {
+  value = String(value ?? "").trim();
   if (!value || value==="某天" || value===initialNote) return initialNote;
   if (!state.demo && state.tripStart && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
     const delta = (Date.parse(value+"T00:00:00Z") - Date.parse(state.tripStart+"T00:00:00Z")) / 86400000;
     if (Number.isInteger(delta) && delta >= 0) return "第"+(delta+1)+"天";
   }
-  return value;
+  return tripCalendarKey(value);
 }
 function dayLabel(day) {
   if (day === initialNote) return "某天";
