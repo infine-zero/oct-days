@@ -620,12 +620,48 @@ input[type="file"]:not(:disabled)::file-selector-button:hover {background: var(-
   .site-history time span {display: inline; margin-inline-start: .45em}
 }
 
-/* Keep the mobile trip date picker compact without changing its native options. */
+/* On small screens use an in-page dropdown instead of the system picker. */
+#trip-date-picker {display: none}
 @media (max-width: 700px) {
-  #days {
-    inline-size: 48px;
-    min-inline-size: 0;
-    block-size: 24px;
+  .chapter:has(#trip-date-picker:not([hidden])) #days {display: none}
+  #trip-date-picker {display: block; position: relative}
+  #trip-date-toggle {
+    min-inline-size: 48px;
+    min-block-size: 24px;
     padding: 0;
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: start;
   }
+  #trip-date-options {
+    position: absolute;
+    z-index: 12;
+    inset-block-start: calc(100% + 4px);
+    inset-inline-start: 0;
+    inline-size: 148px;
+    max-block-size: min(322px, 48vh);
+    max-block-size: min(322px, 48dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  #trip-date-options button {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 34px;
+    padding: 3px 9px;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: start;
+  }
+  #trip-date-options button[aria-current="date"] {
+    color: var(--accent);
+    background: var(--control);
+  }
+  #trip-date-options button:focus-visible {outline-offset: -2px}
 }

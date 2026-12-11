@@ -13,7 +13,7 @@
       }
     } catch {}
   </script>
-  <link rel="stylesheet" href="./style.css?v=compact-trip-date-2">
+  <link rel="stylesheet" href="./style.css?v=mobile-trip-date-panel">
   <link rel="stylesheet" href="./journey.css?v=film-photo-direct">
   <link rel="stylesheet" href="./photos.css?v=album-edge-type">
   <link rel="stylesheet" href="./interactions.css?v=d074e7bbe5">
@@ -23,7 +23,7 @@
   <script defer src="./photos.js?v=live-public-posts"></script>
   <script defer src="./journey.js?v=film-photo-direct"></script>
   <script defer src="./interactions.js?v=fdf117fb63" data-api="https://api.kiwi.jp.net/api/interactions"></script>
-  <script defer src="./app.js?v=0b9955dcd0"></script>
+  <script defer src="./app.js?v=mobile-trip-date-panel"></script>
   <script defer src="./postbox-theme.js"></script>
 </head>
 <body>
@@ -66,7 +66,14 @@
     </section>
     <section id="trip-view" aria-label="旅程">
       <div class="journey-top">
-          <div class="chapter"><h2 id="chapter">10.01</h2><select id="days" aria-label="选择旅程日期" hidden></select></div>
+          <div class="chapter">
+            <h2 id="chapter">10.01</h2>
+            <select id="days" aria-label="选择旅程日期" hidden></select>
+            <div id="trip-date-picker" hidden>
+              <button id="trip-date-toggle" type="button" aria-expanded="false" aria-controls="trip-date-options"></button>
+              <div id="trip-date-options" role="group" aria-label="旅程日期" hidden></div>
+            </div>
+          </div>
           <div class="modes" role="group" aria-label="呈现方式"><button class="mode active" data-mode="map">地图</button><button class="mode" data-mode="explore">探索</button><button class="mode" data-mode="film">放映</button></div>
       </div>
       <div id="journey"></div>

@@ -252,6 +252,80 @@ function selectDay(day) {
   state.selected = "";
   render();
 }
+function setTripDatePanel(open, focus = false) {
+  const panel = byId("trip-date-options");
+  const trigger = byId("trip-date-toggle");
+  if (!panel || !trigger) return;
+  panel.hidden = !open;
+  trigger.setAttribute("aria-expanded", String(open));
+  if (focus) {
+    if (open) (panel.querySelector('[aria-current="date"]') || panel.querySelector("button"))?.focus();
+    else trigger.focus({preventScroll:true});
+  }
+}
+function syncTripDatePicker(days) {
+  const picker = byId("trip-date-picker");
+  if (!picker) return;
+  picker.hidden = days.hidden;
+  if (picker.hidden) { setTripDatePanel(false); return; }
+  const panel = byId("trip-date-options");
+  const trigger = byId("trip-date-toggle");
+  const label = days.selectedOptions[0]?.textContent || "";
+  trigger.textContent = label;
+  trigger.setAttribute("aria-label", "选择旅程日期："+label);
+  const options = [...days.options];
+  const buttons = [...panel.children];
+  if (options.length !== buttons.length || options.some((option, i) =>
+    option.value !== buttons[i].dataset.day || option.textContent !== buttons[i].textContent)) {
+    const restoreFocus = panel.contains(document.activeElement);
+    panel.replaceChildren(...options.map(option => {
+      const button = make("button", "", option.textContent);
+      button.type = "button";
+      button.dataset.day = option.value;
+      return button;
+    }));
+    if (restoreFocus) setTripDatePanel(false, true);
+  }
+  for (const button of panel.children) {
+    if (button.dataset.day === days.value) button.setAttribute("aria-current", "date");
+    else button.removeAttribute("aria-current");
+  }
+}
+function wireTripDatePicker() {
+  const picker = byId("trip-date-picker");
+  if (!picker) return;
+  const panel = byId("trip-date-options");
+  const trigger = byId("trip-date-toggle");
+  trigger.addEventListener("click", () => setTripDatePanel(panel.hidden, true));
+  panel.addEventListener("click", event => {
+    const button = event.target.closest("button[data-day]");
+    if (!button) return;
+    setTripDatePanel(false, true);
+    selectDay(button.dataset.day);
+  });
+  document.addEventListener("click", event => {
+    if (!panel.hidden && !picker.contains(event.target)) setTripDatePanel(false);
+  });
+  picker.addEventListener("focusout", event => {
+    if (!panel.hidden && event.relatedTarget && !picker.contains(event.relatedTarget)) setTripDatePanel(false);
+  });
+  picker.addEventListener("keydown", event => {
+    if (panel.hidden) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setTripDatePanel(false, true);
+      return;
+    }
+    const options = [...panel.children];
+    const index = options.indexOf(event.target);
+    const next = {ArrowDown:index+1, ArrowUp:Math.max(0,index-1), Home:0, End:options.length-1}[event.key];
+    if (typeof next === "number") {
+      event.preventDefault();
+      options[Math.min(next,options.length-1)]?.focus();
+    }
+  });
+  matchMedia("(max-width: 700px)").addEventListener("change", () => setTripDatePanel(false));
+}
 function render() {
   const events = collection();
   const groups = groupDays();
@@ -297,6 +371,7 @@ function render() {
   undated.querySelector(".kiwi-label").textContent = kiwiLabel;
   journeyControl?.destroy();
   journeyControl = null;
+  if (state.page!=="trip") setTripDatePanel(false);
   if (state.page==="history") return;
   if (state.page==="album") {paintAlbum(groups);return;}
   if (state.page!=="trip") {paintIndex();return;}
@@ -307,6 +382,7 @@ function render() {
   days.hidden = groups.size < 2;
   days.replaceChildren(...[...groups.keys()].map(key=>new Option(dayLabel(key),key)));
   days.value = state.day;
+  syncTripDatePicker(days);
   const samples = records
     .filter(item=>item.status==="confirmed" && (state.mode==="film" || readerField(item.place)))
     .map(item=>({...readerEntry(item),companions:partyNames(item)}));
@@ -775,6 +851,7 @@ function startUI() {
   historyBack.addEventListener("click", returnFromDay);
   document.querySelectorAll("[data-mode]").forEach(node=>node.addEventListener("click",()=>{state.mode=node.dataset.mode;render();rememberDetail()}));
   byId("days").addEventListener("change",event=>selectDay(event.target.value));
+  wireTripDatePicker();
   const undated = byId("undated-shortcut");
   const stopWalking = event => {
     if (event.animationName === "kiwi-walk") undated.classList.remove("is-walking");
